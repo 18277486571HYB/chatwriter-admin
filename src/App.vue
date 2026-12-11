@@ -65,12 +65,12 @@ function exportReport() {
 </script>
 
 <template>
-  <div class="h-screen w-screen overflow-hidden flex bg-[#F2F4F8] text-[#16181D]">
+  <div class="h-screen w-screen overflow-hidden flex bg-[#FAF8F6] text-[#16181D]">
     <!-- 左侧独立后台导航栏 -->
-    <aside class="hidden md:flex w-[224px] shrink-0 h-screen bg-white border-r border-[#E2E6EF] flex-col justify-between select-none">
+    <aside class="hidden md:flex w-[224px] shrink-0 h-screen bg-white border-r border-[#EFEAE6] flex-col justify-between select-none">
       <div>
-        <div class="h-14 px-4 flex items-center gap-2.5 border-b border-[#E2E6EF]">
-          <div class="w-7 h-7 rounded-md bg-[#2563EB] flex items-center justify-center text-white shrink-0">
+        <div class="h-14 px-4 flex items-center gap-2.5 border-b border-[#EFEAE6]">
+          <div class="w-7 h-7 rounded-md bg-[#D6333F] flex items-center justify-center text-white shrink-0">
             <Feather class="w-4 h-4" />
           </div>
           <span class="font-serif font-bold text-[15px] tracking-tight text-[#16181D]">ChatWriter</span>
@@ -85,8 +85,8 @@ function exportReport() {
             class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors"
             :class="
               route.path === item.path
-                ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
-                : 'text-[#5C606B] hover:bg-[#F2F4F8] hover:text-[#16181D] font-medium'
+                ? 'bg-[#FDF2F2] text-[#D6333F] font-semibold'
+                : 'text-[#5C606B] hover:bg-[#FAF8F6] hover:text-[#16181D] font-medium'
             "
           >
             <span class="flex items-center gap-2.5">
@@ -104,16 +104,16 @@ function exportReport() {
       </div>
 
       <!-- 底部状态与前台跳转 -->
-      <div class="p-3 border-t border-[#E2E6EF] space-y-2">
+      <div class="p-3 border-t border-[#EFEAE6] space-y-2">
         <a
           href="http://localhost:5175/"
           target="_blank"
-          class="px-3 py-1.5 rounded-lg border border-[#E2E6EF] hover:border-[#2563EB] text-xs font-medium text-[#5C606B] hover:text-[#2563EB] flex items-center justify-between transition-colors"
+          class="px-3 py-1.5 rounded-lg border border-[#EFEAE6] hover:border-[#D6333F] text-xs font-medium text-[#5C606B] hover:text-[#D6333F] flex items-center justify-between transition-colors"
         >
           <span>创作者前台</span>
           <ExternalLink class="w-3.5 h-3.5" />
         </a>
-        <div class="px-3 py-2 rounded-lg bg-[#F2F4F8] border border-[#E2E6EF] flex items-center justify-between text-[11.5px] text-[#5C606B]">
+        <div class="px-3 py-2 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] flex items-center justify-between text-[11.5px] text-[#5C606B]">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
             <span>服务运行正常</span>
@@ -124,8 +124,8 @@ function exportReport() {
     </aside>
 
     <!-- 右侧主内容区 -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden bg-[#F2F4F8]">
-      <header class="h-14 shrink-0 bg-white border-b border-[#E2E6EF] px-4 sm:px-6 flex items-center justify-between">
+    <div class="flex-1 flex flex-col h-screen overflow-hidden bg-[#FAF8F6]">
+      <header class="h-14 shrink-0 bg-white border-b border-[#EFEAE6] px-4 sm:px-6 flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs sm:text-sm">
           <span class="text-[#8A8E99]">运营控制台</span>
           <span class="text-[#D6D3C9]">/</span>
@@ -133,7 +133,7 @@ function exportReport() {
         </div>
 
         <div class="flex items-center gap-3">
-          <div class="hidden sm:flex bg-[#F3F1EA] p-0.5 rounded-lg border border-[#E2E6EF] items-center text-xs font-medium">
+          <div class="hidden sm:flex bg-[#F3F1EA] p-0.5 rounded-lg border border-[#EFEAE6] items-center text-xs font-medium">
             <button
               v-for="t in [
                 { id: '1d', label: '今日' },
@@ -145,7 +145,7 @@ function exportReport() {
               class="px-3 py-1 rounded-md transition-colors"
               :class="
                 timeRange === t.id
-                  ? 'bg-[#2563EB] text-white'
+                  ? 'bg-[#D6333F] text-white'
                   : 'text-[#5C606B] hover:text-[#16181D]'
               "
             >
@@ -155,14 +155,14 @@ function exportReport() {
 
           <button
             @click="exportReport"
-            class="px-3 py-1.5 rounded-lg border border-[#E2E6EF] bg-white hover:bg-[#F2F4F8] text-[#16181D] text-xs font-medium flex items-center gap-1.5 transition-colors"
+            class="px-3 py-1.5 rounded-lg border border-[#EFEAE6] bg-white hover:bg-[#FAF8F6] text-[#16181D] text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <Download class="w-3.5 h-3.5" />
             <span class="hidden sm:inline">导出报表</span>
           </button>
 
-          <div class="flex items-center gap-2 pl-2 border-l border-[#E2E6EF]">
-            <div class="w-7 h-7 rounded-md bg-[#EFF6FF] text-[#2563EB] font-semibold text-xs flex items-center justify-center border border-[#C7D2FE]">
+          <div class="flex items-center gap-2 pl-2 border-l border-[#EFEAE6]">
+            <div class="w-7 h-7 rounded-md bg-[#FDF2F2] text-[#D6333F] font-semibold text-xs flex items-center justify-center border border-[#C7D2FE]">
               管
             </div>
           </div>
@@ -175,13 +175,13 @@ function exportReport() {
     </div>
 
     <!-- 移动端底部 4-Tab 导航 -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white border-t border-[#E2E6EF] grid grid-cols-4">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white border-t border-[#EFEAE6] grid grid-cols-4">
       <button
         v-for="item in mobileTabs"
         :key="item.path"
         @click="router.push(item.path)"
         class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
-        :class="route.path === item.path ? 'text-[#2563EB]' : 'text-[#8A8E99]'"
+        :class="route.path === item.path ? 'text-[#D6333F]' : 'text-[#8A8E99]'"
       >
         <component :is="item.icon" class="w-4 h-4" />
         <span>{{ item.label }}</span>

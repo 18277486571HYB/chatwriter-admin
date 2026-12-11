@@ -161,7 +161,7 @@ onMounted(loadAll);
 
     <!-- 第一排：4 列核心经营 KPI 卡片 -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-[#5C606B]">注册创作者 / 作品数</span>
           <Users class="w-4 h-4 text-[#8A8E99]" />
@@ -170,13 +170,13 @@ onMounted(loadAll);
           <span class="text-2xl font-bold tracking-tight text-[#16181D] tabular-nums">
             {{ wallets.length }} / {{ overview.totalBooks }}
           </span>
-          <span class="px-1.5 py-0.5 text-[11px] font-medium bg-[#F2F4F8] text-[#5C606B] border border-[#E2E6EF] rounded">
+          <span class="px-1.5 py-0.5 text-[11px] font-medium bg-[#FAF8F6] text-[#5C606B] border border-[#EFEAE6] rounded">
             实时同步
           </span>
         </div>
       </div>
 
-      <div class="bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-[#5C606B]">付费会员数</span>
           <Crown class="w-4 h-4 text-[#8A8E99]" />
@@ -187,7 +187,7 @@ onMounted(loadAll);
         </div>
       </div>
 
-      <div class="bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-[#5C606B]">平台累计营收</span>
           <Banknote class="w-4 h-4 text-[#8A8E99]" />
@@ -202,7 +202,7 @@ onMounted(loadAll);
         </div>
       </div>
 
-      <div class="bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-[#5C606B]">写作技能 / 集市资产</span>
           <Cpu class="w-4 h-4 text-[#8A8E99]" />
@@ -216,7 +216,7 @@ onMounted(loadAll);
             :class="
               pendingAudits.length > 0
                 ? 'bg-[#FFF7ED] text-[#0F766E] border border-[#FDBA74]/70'
-                : 'bg-[#F2F4F8] text-[#5C606B] border border-[#E2E6EF]'
+                : 'bg-[#FAF8F6] text-[#5C606B] border border-[#EFEAE6]'
             "
           >
             待审 {{ pendingAudits.length }} 项
@@ -228,15 +228,15 @@ onMounted(loadAll);
     <!-- 第二排：双栏监控区 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- 左侧：基于真实后端数据的动态趋势图 -->
-      <div class="lg:col-span-7 bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col">
+      <div class="lg:col-span-7 bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-semibold text-[#16181D] flex items-center gap-1.5">
-            <TrendingUp class="w-4 h-4 text-[#2563EB]" />
+            <TrendingUp class="w-4 h-4 text-[#D6333F]" />
             <span>{{ rangeTitle }}</span>
           </h2>
           <div class="flex items-center gap-4 text-xs">
             <div class="flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D6333F]"></span>
               <span class="text-[#5C606B]">平台营收</span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -250,8 +250,8 @@ onMounted(loadAll);
           <svg class="w-full h-full overflow-visible" viewBox="0 0 600 175">
             <defs>
               <linearGradient id="indigoGradAdmin" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#2563EB" stop-opacity="0.16"></stop>
-                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0"></stop>
+                <stop offset="0%" stop-color="#D6333F" stop-opacity="0.16"></stop>
+                <stop offset="100%" stop-color="#D6333F" stop-opacity="0.0"></stop>
               </linearGradient>
             </defs>
 
@@ -266,7 +266,7 @@ onMounted(loadAll);
               :key="'rev-' + timeRange"
               :points="chartSeries.revLine"
               fill="none"
-              stroke="#2563EB"
+              stroke="#D6333F"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2.2"
@@ -288,8 +288,8 @@ onMounted(loadAll);
                 :cx="pt.x"
                 :cy="pt.y"
                 :r="idx === chartSeries.revPoints.length - 1 ? 4 : 3"
-                :fill="idx === chartSeries.revPoints.length - 1 ? '#2563EB' : '#FFFFFF'"
-                stroke="#2563EB"
+                :fill="idx === chartSeries.revPoints.length - 1 ? '#D6333F' : '#FFFFFF'"
+                stroke="#D6333F"
                 stroke-width="2"
               />
               <text
@@ -297,7 +297,7 @@ onMounted(loadAll);
                 :x="pt.x"
                 y="160"
                 font-size="10"
-                :fill="idx === chartSeries.revPoints.length - 1 ? '#2563EB' : '#8A8E99'"
+                :fill="idx === chartSeries.revPoints.length - 1 ? '#D6333F' : '#8A8E99'"
                 :font-weight="idx === chartSeries.revPoints.length - 1 ? '600' : '400'"
               >
                 {{ pt.label }}
@@ -308,10 +308,10 @@ onMounted(loadAll);
       </div>
 
       <!-- 右侧：生态核心网关健康度 -->
-      <div class="lg:col-span-5 bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="lg:col-span-5 bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-semibold text-[#16181D] flex items-center gap-1.5">
-            <Activity class="w-4 h-4 text-[#2563EB]" />
+            <Activity class="w-4 h-4 text-[#D6333F]" />
             <span>生态服务健康探针</span>
           </h2>
           <span class="text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -327,7 +327,7 @@ onMounted(loadAll);
               { key: 'deepseek', name: '统一身份中心 (:9100)', h: overview.chatAuthHealth }
             ]"
             :key="svc.key"
-            class="p-3 rounded-lg bg-[#F2F4F8] border border-[#E2E6EF] flex items-center justify-between"
+            class="p-3 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] flex items-center justify-between"
           >
             <div>
               <div class="flex items-center gap-2">
@@ -346,7 +346,7 @@ onMounted(loadAll);
               <input
                 v-model="(backupChannels as any)[svc.key]"
                 type="checkbox"
-                class="accent-[#2563EB] w-4 h-4 cursor-pointer"
+                class="accent-[#D6333F] w-4 h-4 cursor-pointer"
               />
             </div>
           </div>
@@ -356,13 +356,13 @@ onMounted(loadAll);
 
     <!-- 第三排：双栏运营待办区 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-7 bg-white border border-[#E2E6EF] rounded-lg p-4">
+      <div class="lg:col-span-7 bg-white border border-[#EFEAE6] rounded-lg p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-semibold text-[#16181D] flex items-center gap-1.5">
-            <ClipboardCheck class="w-4 h-4 text-[#2563EB]" />
+            <ClipboardCheck class="w-4 h-4 text-[#D6333F]" />
             <span>待审核队列</span>
           </h2>
-          <button @click="router.push('/audits')" class="text-xs text-[#2563EB] hover:underline font-medium tabular-nums">
+          <button @click="router.push('/audits')" class="text-xs text-[#D6333F] hover:underline font-medium tabular-nums">
             查看全部 ({{ pendingAudits.length }})
           </button>
         </div>
@@ -370,7 +370,7 @@ onMounted(loadAll);
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#E2E6EF] text-[11px] font-semibold text-[#5C606B]">
+              <tr class="border-b border-[#EFEAE6] text-[11px] font-semibold text-[#5C606B]">
                 <th class="py-2 pr-2">项目名称</th>
                 <th class="py-2 px-2">类型</th>
                 <th class="py-2 px-2">定价</th>
@@ -379,10 +379,10 @@ onMounted(loadAll);
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F1EFEA] text-xs">
-              <tr v-for="item in pendingAudits.slice(0, 5)" :key="item.id" class="hover:bg-[#F2F4F8] transition-colors">
+              <tr v-for="item in pendingAudits.slice(0, 5)" :key="item.id" class="hover:bg-[#FAF8F6] transition-colors">
                 <td class="py-2.5 pr-2 font-medium text-[#16181D] max-w-[220px] truncate">{{ item.title }}</td>
                 <td class="py-2.5 px-2 whitespace-nowrap">
-                  <span class="px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] text-[11px] font-medium">
+                  <span class="px-1.5 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F] text-[11px] font-medium">
                     {{ item.itemType }}
                   </span>
                 </td>
@@ -393,7 +393,7 @@ onMounted(loadAll);
                 <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1.5">
                   <button
                     @click="quickAudit(item.id, true)"
-                    class="px-2.5 py-1 rounded bg-[#EFF6FF] hover:bg-[#2563EB] hover:text-white text-[#2563EB] font-medium text-[11px] transition-colors"
+                    class="px-2.5 py-1 rounded bg-[#FDF2F2] hover:bg-[#D6333F] hover:text-white text-[#D6333F] font-medium text-[11px] transition-colors"
                   >
                     通过
                   </button>
@@ -416,14 +416,14 @@ onMounted(loadAll);
       </div>
 
       <!-- 最新集市订单与合规状态 -->
-      <div class="lg:col-span-5 bg-white border border-[#E2E6EF] rounded-lg p-4 flex flex-col justify-between">
+      <div class="lg:col-span-5 bg-white border border-[#EFEAE6] rounded-lg p-4 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-[#16181D] flex items-center gap-1.5">
-              <ShieldCheck class="w-4 h-4 text-[#2563EB]" />
+              <ShieldCheck class="w-4 h-4 text-[#D6333F]" />
               <span>最新集市订单</span>
             </h2>
-            <button @click="router.push('/orders')" class="text-xs text-[#2563EB] hover:underline font-medium">
+            <button @click="router.push('/orders')" class="text-xs text-[#D6333F] hover:underline font-medium">
               全部订单
             </button>
           </div>
@@ -432,7 +432,7 @@ onMounted(loadAll);
             <div
               v-for="o in orders.slice(0, 4)"
               :key="o.id"
-              class="p-2.5 rounded-lg bg-[#F2F4F8] border border-[#E2E6EF] flex items-center justify-between gap-2 text-xs"
+              class="p-2.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] flex items-center justify-between gap-2 text-xs"
             >
               <div class="min-w-0">
                 <div class="font-medium text-[#16181D] truncate">{{ o.itemTitle }}</div>
@@ -443,7 +443,7 @@ onMounted(loadAll);
               </span>
             </div>
 
-            <div v-if="orders.length === 0" class="p-4 rounded-lg bg-[#F2F4F8] text-xs text-[#8A8E99] text-center">
+            <div v-if="orders.length === 0" class="p-4 rounded-lg bg-[#FAF8F6] text-xs text-[#8A8E99] text-center">
               暂无最新成交订单，前台下单后将实时同步至此。
             </div>
           </div>

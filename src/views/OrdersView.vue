@@ -18,30 +18,30 @@ onMounted(async () => {
 
 <template>
   <div class="max-w-6xl mx-auto space-y-5">
-    <div class="pb-4 border-b border-[#E2E6EF]">
+    <div class="pb-4 border-b border-[#EFEAE6]">
       <h1 class="font-serif text-lg font-bold text-[#16181D]">集市订单与分账流水</h1>
       <p class="text-xs text-[#5C606B] mt-1">实时同步创作者前台下单记录、独家买断锁定与平台 15% 技术服务费分成</p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white rounded-lg border border-[#E2E6EF] p-4">
+      <div class="bg-white rounded-lg border border-[#EFEAE6] p-4">
         <div class="text-xs text-[#5C606B]">累计订单数</div>
         <div class="text-2xl font-bold text-[#16181D] mt-1.5 tabular-nums">{{ orders.length }} 笔</div>
       </div>
-      <div class="bg-white rounded-lg border border-[#E2E6EF] p-4">
+      <div class="bg-white rounded-lg border border-[#EFEAE6] p-4">
         <div class="text-xs text-[#5C606B]">集市成交总额</div>
-        <div class="text-2xl font-bold text-[#2563EB] mt-1.5 tabular-nums">¥{{ (totalGmv / 100).toLocaleString() }}</div>
+        <div class="text-2xl font-bold text-[#D6333F] mt-1.5 tabular-nums">¥{{ (totalGmv / 100).toLocaleString() }}</div>
       </div>
-      <div class="bg-white rounded-lg border border-[#E2E6EF] p-4">
+      <div class="bg-white rounded-lg border border-[#EFEAE6] p-4">
         <div class="text-xs text-[#5C606B]">平台分成收入 (15%)</div>
         <div class="text-2xl font-bold text-emerald-800 mt-1.5 tabular-nums">¥{{ (totalFee / 100).toLocaleString() }}</div>
       </div>
     </div>
 
-    <div class="bg-white rounded-lg border border-[#E2E6EF] overflow-hidden">
+    <div class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-[#F2F4F8] border-b border-[#E2E6EF] text-[#5C606B]">
+          <thead class="bg-[#FAF8F6] border-b border-[#EFEAE6] text-[#5C606B]">
             <tr>
               <th class="px-4 py-3 font-semibold">订单号</th>
               <th class="px-4 py-3 font-semibold">资产标题</th>
@@ -52,7 +52,7 @@ onMounted(async () => {
             </tr>
           </thead>
           <tbody class="divide-y divide-[#F1EFEA]">
-            <tr v-for="o in orders" :key="o.id" class="hover:bg-[#F2F4F8]">
+            <tr v-for="o in orders" :key="o.id" class="hover:bg-[#FAF8F6]">
               <td class="px-4 py-3 font-mono text-[#5C606B]">{{ o.orderNo }}</td>
               <td class="px-4 py-3 font-medium text-[#16181D]">{{ o.itemTitle }}</td>
               <td class="px-4 py-3 text-[#5C606B]">{{ o.buyerName || o.buyerUserId }}</td>

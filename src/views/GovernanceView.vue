@@ -42,30 +42,30 @@ onMounted(loadAll);
 
 <template>
   <div class="max-w-6xl mx-auto space-y-5">
-    <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-[#E2E6EF]">
+    <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-[#EFEAE6]">
       <div>
         <h1 class="font-serif text-lg font-bold text-[#16181D]">用户钱包、作品与技能治理</h1>
         <p class="text-xs text-[#5C606B] mt-1">创作者算力激励发放、全站作品巡检与技能启停管控</p>
       </div>
-      <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#E2E6EF]">
+      <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#EFEAE6]">
         <button
           @click="activeTab = 'wallets'"
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
-          :class="activeTab === 'wallets' ? 'bg-[#2563EB] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
+          :class="activeTab === 'wallets' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
           <Users class="w-3.5 h-3.5" /> 创作者钱包 ({{ wallets.length }})
         </button>
         <button
           @click="activeTab = 'books'"
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
-          :class="activeTab === 'books' ? 'bg-[#2563EB] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
+          :class="activeTab === 'books' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
           <BookOpen class="w-3.5 h-3.5" /> 全站作品 ({{ books.length }})
         </button>
         <button
           @click="activeTab = 'skills'"
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
-          :class="activeTab === 'skills' ? 'bg-[#2563EB] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
+          :class="activeTab === 'skills' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
           <Wand2 class="w-3.5 h-3.5" /> 技能管控 ({{ skills.length }})
         </button>
@@ -81,12 +81,12 @@ onMounted(loadAll);
       <div
         v-for="w in wallets"
         :key="w.id"
-        class="bg-white rounded-lg border border-[#E2E6EF] p-4 flex items-center justify-between gap-3"
+        class="bg-white rounded-lg border border-[#EFEAE6] p-4 flex items-center justify-between gap-3"
       >
         <div>
           <div class="flex items-center gap-2">
             <span class="font-serif text-sm font-bold text-[#16181D]">{{ w.nickname }}</span>
-            <span class="px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] text-[10.5px] font-medium">{{ w.tier }}</span>
+            <span class="px-2 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F] text-[10.5px] font-medium">{{ w.tier }}</span>
           </div>
           <div class="text-xs text-[#5C606B] mt-1 tabular-nums">
             ID: {{ w.userId }} · 余额 <strong class="text-[#16181D]">{{ Number(w.creditsBalance).toLocaleString() }}</strong> 点
@@ -94,7 +94,7 @@ onMounted(loadAll);
         </div>
         <button
           @click="grantCredits(w.id)"
-          class="px-3 py-1.5 rounded-lg bg-[#F2F4F8] border border-[#E2E6EF] hover:border-[#2563EB] text-[#2563EB] text-xs font-medium flex items-center gap-1 shrink-0 transition-colors tabular-nums"
+          class="px-3 py-1.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] hover:border-[#D6333F] text-[#D6333F] text-xs font-medium flex items-center gap-1 shrink-0 transition-colors tabular-nums"
         >
           <PlusCircle class="w-3.5 h-3.5" /> +5,000 点
         </button>
@@ -102,9 +102,9 @@ onMounted(loadAll);
     </div>
 
     <!-- Books -->
-    <div v-else-if="activeTab === 'books'" class="bg-white rounded-lg border border-[#E2E6EF] overflow-x-auto">
+    <div v-else-if="activeTab === 'books'" class="bg-white rounded-lg border border-[#EFEAE6] overflow-x-auto">
       <table class="w-full text-left text-xs">
-        <thead class="bg-[#F2F4F8] border-b border-[#E2E6EF] text-[#5C606B]">
+        <thead class="bg-[#FAF8F6] border-b border-[#EFEAE6] text-[#5C606B]">
           <tr>
             <th class="px-4 py-3 font-semibold">作品名</th>
             <th class="px-4 py-3 font-semibold">载体定位</th>
@@ -114,7 +114,7 @@ onMounted(loadAll);
           </tr>
         </thead>
         <tbody class="divide-y divide-[#F1EFEA]">
-          <tr v-for="b in books" :key="b.id" class="hover:bg-[#F2F4F8]">
+          <tr v-for="b in books" :key="b.id" class="hover:bg-[#FAF8F6]">
             <td class="px-4 py-3 font-serif font-semibold text-[#16181D]">{{ b.title }}</td>
             <td class="px-4 py-3 text-[#5C606B]">{{ b.positioning }}</td>
             <td class="px-4 py-3 text-[#5C606B]">{{ b.category }}</td>
@@ -134,12 +134,12 @@ onMounted(loadAll);
       <div
         v-for="s in skills"
         :key="s.id"
-        class="bg-white rounded-lg border border-[#E2E6EF] p-4 flex items-center justify-between gap-3"
+        class="bg-white rounded-lg border border-[#EFEAE6] p-4 flex items-center justify-between gap-3"
       >
         <div>
           <div class="flex items-center gap-2">
             <span class="font-serif text-sm font-bold text-[#16181D]">{{ s.name }}</span>
-            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB]">{{ s.slashCommand }}</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F]">{{ s.slashCommand }}</span>
             <span class="text-[11px] text-[#8A8E99] tabular-nums">调用 {{ s.installCount }} 次</span>
           </div>
           <div class="text-xs text-[#5C606B] mt-1">{{ s.description }}</div>
@@ -150,7 +150,7 @@ onMounted(loadAll);
           :class="
             s.enabled === 1
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-              : 'bg-[#F2F4F8] border-[#E2E6EF] text-[#5C606B] hover:border-[#2563EB]'
+              : 'bg-[#FAF8F6] border-[#EFEAE6] text-[#5C606B] hover:border-[#D6333F]'
           "
         >
           {{ s.enabled === 1 ? '已启用（点击停用）' : '已停用（点击启用）' }}
