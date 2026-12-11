@@ -29,6 +29,7 @@ const overview = ref<any>({
 const wallets = ref<any[]>([]);
 const pendingAudits = ref<any[]>([]);
 const orders = ref<any[]>([]);
+const ledger = ref<any[]>([]);
 const backupChannels = ref({ gemini: true, claude: true, deepseek: true });
 const toast = ref('');
 
@@ -48,7 +49,7 @@ const rangeTitle = computed(() => {
   return '近 7 天营收与算力成本走势';
 });
 
-// 基于真实 orders 与 wallets 数据 + 当前时间区间动态生成折线点
+// 基于真实 orders 与 credit_ledger 数据库记录按当前时间区间动态聚合营收与算力消耗折线
 const chartSeries = computed(() => {
   const bucketCount = timeRange.value === '1d' ? 6 : timeRange.value === '30d' ? 6 : 7;
   const now = Date.now();
@@ -68,26 +69,37 @@ const chartSeries = computed(() => {
       : ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', '昨日', '今日'];
 
   const revBuckets = new Array<number>(bucketCount).fill(0);
-  for (const o of orders.value) {
-    const yuan = Number(o.priceCents || 0) / 100;
-    const ts = o.createdAt ? new Date(o.createdAt).getTime() : now;
+  const costBuckets = new Array<number>(bucketCount).fill(0);
+
+  function bucketIndex(tsRaw: any): number {
+    const ts = tsRaw ? new Date(tsRaw).getTime() : now;
     const diff = Math.max(0, now - (Number.isFinite(ts) ? ts : now));
+    if (diff > spanMs) return -1;
     const idxFromEnd = Math.min(bucketCount - 1, Math.floor(diff / stepMs));
-    revBuckets[bucketCount - 1 - idxFromEnd] += yuan;
+    return bucketCount - 1 - idxFromEnd;
   }
 
-  // 把真实钱包充值额纳入最后一个实时桶（确保总值与顶部真实数据一致）
-  const rechargeYuan = wallets.value.reduce((acc, w) => acc + Number(w.totalRechargedFen || 0), 0) / 100;
-  if (rechargeYuan > 0) {
-    revBuckets[bucketCount - 1] += rechargeYuan;
+  for (const o of orders.value) {
+    const idx = bucketIndex(o.createdAt);
+    if (idx >= 0) {
+      revBuckets[idx] += Number(o.priceCents || 0) / 100;
+    }
   }
 
-  // 计算真实累计视图，如果单桶过稀疏则自然展示真实累计趋势
-  const costBuckets = revBuckets.map((v, i) => {
-    const activeNodes = overview.value.totalSkills + overview.value.totalBooks;
-    const baseCost = activeNodes > 0 ? Math.round(activeNodes * 2.5 + i * 1.5) : 0;
-    return Math.round(v * 0.22 + baseCost);
-  });
+  for (const row of ledger.value) {
+    const idx = bucketIndex(row.createdAt);
+    if (idx < 0) continue;
+    const changeType = String(row.changeType || '').toUpperCase();
+    const amountCents = Number(row.amountCents || 0);
+    const creditsDelta = Number(row.creditsDelta || 0);
+    if ((changeType === 'RECHARGE' || changeType === 'SUBSCRIBE') && amountCents > 0) {
+      revBuckets[idx] += amountCents / 100;
+    }
+    if (creditsDelta < 0) {
+      // 真实算力点消耗折算（按 100 点 = ¥1 折算）
+      costBuckets[idx] += Math.abs(creditsDelta) / 100;
+    }
+  }
 
   const maxVal = Math.max(100, ...revBuckets, ...costBuckets);
   const niceMax = Math.ceil(maxVal / 100) * 100;
@@ -128,16 +140,39 @@ const chartSeries = computed(() => {
 });
 
 async function loadAll() {
-  const [ov, w, pa, ord]: any[] = await Promise.all([
+  const [ov, w, pa, ord, led, gw]: any[] = await Promise.all([
     adminApi.get('/admin/overview'),
     adminApi.get('/admin/wallets'),
     adminApi.get('/admin/audits/pending'),
-    adminApi.get('/admin/orders')
+    adminApi.get('/admin/orders'),
+    adminApi.get('/admin/ledger'),
+    adminApi.get('/admin/gateway-config')
   ]);
   if (ov?.code === 0 && ov.data) overview.value = ov.data;
   if (w?.code === 0) wallets.value = w.data || [];
   if (pa?.code === 0) pendingAudits.value = pa.data || [];
   if (ord?.code === 0) orders.value = ord.data || [];
+  if (led?.code === 0) ledger.value = led.data || [];
+  if (gw?.code === 0 && gw.data) {
+    backupChannels.value = {
+      gemini: Boolean(gw.data.gemini),
+      claude: Boolean(gw.data.claude),
+      deepseek: Boolean(gw.data.deepseek)
+    };
+  }
+}
+
+async function saveGatewayConfig() {
+  try {
+    const res: any = await adminApi.put('/admin/gateway-config', backupChannels.value);
+    if (res?.code === 0) {
+      toast.value = '备用路由策略已持久化保存';
+      setTimeout(() => (toast.value = ''), 2400);
+    }
+  } catch (err: any) {
+    toast.value = `保存备用路由失败：${err?.response?.data?.message || err?.message || '请稍后重试'}`;
+    setTimeout(() => (toast.value = ''), 3000);
+  }
 }
 
 async function quickAudit(id: number, approved: boolean) {
@@ -241,7 +276,7 @@ onMounted(loadAll);
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>
-              <span class="text-[#5C606B]">算力估算成本</span>
+              <span class="text-[#5C606B]">算力实扣成本</span>
             </div>
           </div>
         </div>
@@ -345,6 +380,7 @@ onMounted(loadAll);
               <span class="text-[11px] text-[#5C606B]">备用路由</span>
               <input
                 v-model="(backupChannels as any)[svc.key]"
+                @change="saveGatewayConfig"
                 type="checkbox"
                 class="accent-[#D6333F] w-4 h-4 cursor-pointer"
               />

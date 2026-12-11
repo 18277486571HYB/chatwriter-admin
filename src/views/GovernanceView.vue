@@ -1,28 +1,81 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { Users, BookOpen, Wand2, PlusCircle } from 'lucide-vue-next';
+import { Users, BookOpen, Wand2, PlusCircle, HardDrive, CheckCircle2, RefreshCw } from 'lucide-vue-next';
 import { adminApi } from '@/api/adminApi';
 
-const activeTab = ref<'wallets' | 'books' | 'skills'>('wallets');
+const activeTab = ref<'wallets' | 'books' | 'skills' | 'storage'>('wallets');
 const wallets = ref<any[]>([]);
 const books = ref<any[]>([]);
 const skills = ref<any[]>([]);
+const storageStatus = ref<any>(null);
+const switchingStorage = ref(false);
 const toast = ref('');
+const toastError = ref(false);
 
-function showToast(msg: string) {
+const storageModes = [
+  {
+    id: 'local',
+    name: '本地文件系统 (Local)',
+    desc: '按租户与作品目录落盘为纯文本 .txt，支持 AgentOS 直接 grep 检索，零外部依赖。',
+    readyKey: 'localReady'
+  },
+  {
+    id: 'minio',
+    name: 'MinIO 对象存储',
+    desc: '适合私有化集群与多节点水平扩展，按桶隔离管理百万级章节正文文档。',
+    readyKey: 'minioConfigured'
+  },
+  {
+    id: 'oss',
+    name: '阿里云 OSS 对象存储',
+    desc: '云端高可用对象存储，支持跨地域冗余与海量创作者高并发读写。',
+    readyKey: 'ossConfigured'
+  },
+  {
+    id: 'auto',
+    name: '智能自动路由 (Auto)',
+    desc: '自动优先选用已配置的 OSS / MinIO，未配置或远端异常时平滑降级至本地存储。',
+    readyKey: 'localReady'
+  }
+] as const;
+
+function showToast(msg: string, isError = false) {
   toast.value = msg;
-  setTimeout(() => (toast.value = ''), 2500);
+  toastError.value = isError;
+  setTimeout(() => {
+    toast.value = '';
+    toastError.value = false;
+  }, 3000);
 }
 
 async function loadAll() {
-  const [w, b, s]: any[] = await Promise.all([
+  const [w, b, s, st]: any[] = await Promise.all([
     adminApi.get('/admin/wallets'),
     adminApi.get('/admin/books'),
-    adminApi.get('/admin/skills')
+    adminApi.get('/admin/skills'),
+    adminApi.get('/admin/storage')
   ]);
   if (w?.code === 0) wallets.value = w.data || [];
   if (b?.code === 0) books.value = b.data || [];
   if (s?.code === 0) skills.value = s.data || [];
+  if (st?.code === 0 && st.data) storageStatus.value = st.data;
+}
+
+async function switchStorageMode(mode: string) {
+  switchingStorage.value = true;
+  try {
+    const res: any = await adminApi.put('/admin/storage', { mode });
+    if (res?.code === 0 && res.data) {
+      storageStatus.value = res.data;
+      showToast(`章节存储引擎已切换为 ${res.data.configuredMode}（当前生效：${res.data.effectiveMode}）`);
+    } else {
+      showToast(res?.message || '切换存储模式失败', true);
+    }
+  } catch (err: any) {
+    showToast(err?.response?.data?.message || err?.message || '切换存储模式失败', true);
+  } finally {
+    switchingStorage.value = false;
+  }
 }
 
 async function grantCredits(walletId: number) {
@@ -69,10 +122,25 @@ onMounted(loadAll);
         >
           <Wand2 class="w-3.5 h-3.5" /> 技能管控 ({{ skills.length }})
         </button>
+        <button
+          @click="activeTab = 'storage'"
+          class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors"
+          :class="activeTab === 'storage' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
+        >
+          <HardDrive class="w-3.5 h-3.5" /> 存储引擎
+        </button>
       </div>
     </div>
 
-    <div v-if="toast" class="px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+    <div
+      v-if="toast"
+      class="px-4 py-2.5 rounded-lg border text-xs font-medium"
+      :class="
+        toastError
+          ? 'bg-[#FDF2F2] border-[#F8D4D7] text-[#D6333F]'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      "
+    >
       {{ toast }}
     </div>
 
@@ -130,7 +198,7 @@ onMounted(loadAll);
     </div>
 
     <!-- Skills -->
-    <div v-else class="space-y-2.5">
+    <div v-else-if="activeTab === 'skills'" class="space-y-2.5">
       <div
         v-for="s in skills"
         :key="s.id"
@@ -155,6 +223,83 @@ onMounted(loadAll);
         >
           {{ s.enabled === 1 ? '已启用（点击停用）' : '已停用（点击启用）' }}
         </button>
+      </div>
+    </div>
+
+    <!-- Storage Engine Switcher -->
+    <div v-else class="space-y-4">
+      <div class="bg-white rounded-lg border border-[#EFEAE6] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs text-[#5C606B]">当前章节正文持久化策略（支持不停机平滑切换）</div>
+          <div class="flex flex-wrap items-center gap-2.5 mt-1">
+            <span class="font-serif text-base font-bold text-[#16181D]">
+              配置模式：<span class="font-mono text-[#D6333F]">{{ storageStatus?.configuredMode || 'local' }}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-[#EDF7F6] text-[#1D6F6A] border border-[#CBE5E2] text-[11px] font-medium">
+              实际生效：{{ storageStatus?.effectiveMode || 'local' }}
+            </span>
+            <span class="px-2 py-0.5 rounded bg-[#FAF8F6] text-[#5C606B] border border-[#EFEAE6] text-[11px]">
+              {{ storageStatus?.fallbackToLocal ? '远端异常自动降级本地已开启' : '严格远端模式' }}
+            </span>
+          </div>
+        </div>
+        <button
+          @click="loadAll"
+          class="px-3 py-1.5 rounded-lg border border-[#EFEAE6] bg-[#FAF8F6] hover:border-[#D6333F] text-xs font-medium text-[#5C606B] hover:text-[#D6333F] inline-flex items-center gap-1.5 transition-colors"
+        >
+          <RefreshCw class="w-3.5 h-3.5" /> 刷新探测
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          v-for="m in storageModes"
+          :key="m.id"
+          class="bg-white rounded-lg border p-4 flex flex-col justify-between gap-4"
+          :class="
+            storageStatus?.configuredMode === m.id
+              ? 'border-[#D6333F] ring-1 ring-[#D6333F]/20'
+              : 'border-[#EFEAE6]'
+          "
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-serif text-sm font-bold text-[#16181D]">{{ m.name }}</span>
+              <span
+                class="px-2 py-0.5 rounded text-[10.5px] font-medium border"
+                :class="
+                  storageStatus?.[m.readyKey]
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-[#FEF7E6] text-[#B45309] border-[#F3DCAB]'
+                "
+              >
+                {{ storageStatus?.[m.readyKey] ? '凭证就绪' : '未配置凭证' }}
+              </span>
+            </div>
+            <p class="text-xs text-[#5C606B] mt-2 leading-relaxed">{{ m.desc }}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-[#F1EFEA]">
+            <span
+              v-if="storageStatus?.configuredMode === m.id"
+              class="text-xs font-semibold text-[#D6333F] inline-flex items-center gap-1"
+            >
+              <CheckCircle2 class="w-3.5 h-3.5" /> 当前使用中
+            </span>
+            <span v-else class="text-[11px] text-[#8A8E99]">点击后立即生效并写入数据库</span>
+            <button
+              @click="switchStorageMode(m.id)"
+              :disabled="switchingStorage || storageStatus?.configuredMode === m.id"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50"
+              :class="
+                storageStatus?.configuredMode === m.id
+                  ? 'bg-[#F7F6F2] text-[#8A8E99] cursor-default'
+                  : 'bg-[#D6333F] hover:bg-[#BE232F] text-white'
+              "
+            >
+              {{ storageStatus?.configuredMode === m.id ? '已生效' : '切换至此模式' }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

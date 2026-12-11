@@ -52,8 +52,82 @@ onMounted(async () => {
   }
 });
 
-function exportReport() {
-  const csv = `模块,时间范围,导出时间\nChatWriter Admin,${timeRange.value},${new Date().toISOString()}\n`;
+function csvCell(val: unknown): string {
+  const s = String(val ?? '').replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+async function exportReport() {
+  const [ovRes, wRes, oRes, lRes]: any[] = await Promise.all([
+    adminApi.get('/admin/overview').catch(() => null),
+    adminApi.get('/admin/wallets').catch(() => null),
+    adminApi.get('/admin/orders').catch(() => null),
+    adminApi.get('/admin/ledger').catch(() => null)
+  ]);
+
+  const ov = ovRes?.code === 0 ? ovRes.data || {} : {};
+  const wallets: any[] = wRes?.code === 0 ? wRes.data || [] : [];
+  const orders: any[] = oRes?.code === 0 ? oRes.data || [] : [];
+  const ledger: any[] = lRes?.code === 0 ? lRes.data || [] : [];
+
+  const lines: string[] = [];
+  lines.push('【一、平台核心经营指标】');
+  lines.push(['时间范围', '导出时间', '注册创作者数', '全站作品数', '写作技能数', '集市商品数', '待审队列数', '账单流水条数'].map(csvCell).join(','));
+  lines.push(
+    [
+      timeRange.value,
+      new Date().toISOString(),
+      wallets.length,
+      ov.totalBooks ?? 0,
+      ov.totalSkills ?? 0,
+      ov.totalMarketItems ?? 0,
+      ov.pendingAudits ?? 0,
+      ledger.length
+    ]
+      .map(csvCell)
+      .join(',')
+  );
+
+  lines.push('');
+  lines.push('【二、创作者钱包明细】');
+  lines.push(['用户ID', '笔名', '会员等级', '可用算力点', '累计充值(元)', '日更目标(字)', '首选模型'].map(csvCell).join(','));
+  for (const w of wallets) {
+    lines.push(
+      [
+        w.userId,
+        w.nickname,
+        w.tier,
+        w.creditsBalance ?? 0,
+        ((Number(w.totalRechargedFen || 0)) / 100).toFixed(2),
+        w.dailyTargetWords ?? 4000,
+        w.defaultModel || 'gemini-2.5-pro'
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+
+  lines.push('');
+  lines.push('【三、集市交易订单流水】');
+  lines.push(['订单号', '商品名称', '类型', '买家', '成交金额(元)', '平台抽成(元)', '状态', '时间'].map(csvCell).join(','));
+  for (const o of orders) {
+    lines.push(
+      [
+        o.orderNo,
+        o.itemTitle,
+        o.itemType,
+        o.buyerName,
+        ((Number(o.priceCents || 0)) / 100).toFixed(2),
+        ((Number(o.platformFeeCents || 0)) / 100).toFixed(2),
+        o.orderStatus,
+        o.createdAt
+      ]
+        .map(csvCell)
+        .join(',')
+    );
+  }
+
+  const csv = '\uFEFF' + lines.join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
