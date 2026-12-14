@@ -2,10 +2,22 @@
 import { ref, computed, onMounted, provide } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
+  NConfigProvider,
+  NDialogProvider,
+  NMessageProvider,
+  zhCN,
+  dateZhCN,
+  type GlobalThemeOverrides
+} from 'naive-ui';
+import {
   LayoutDashboard,
   ClipboardCheck,
   Receipt,
   Users,
+  Cpu,
+  Bot,
+  Wand2,
+  Clock,
   Feather,
   Download,
   ExternalLink
@@ -18,10 +30,24 @@ const router = useRouter();
 const pendingCount = ref<number>(0);
 const timeRange = ref<'1d' | '7d' | '30d'>('7d');
 
+const naiveThemeOverrides: GlobalThemeOverrides = {
+  common: {
+    primaryColor: '#D6333F',
+    primaryColorHover: '#BE232F',
+    primaryColorPressed: '#A81E29',
+    primaryColorSuppl: '#D6333F',
+    borderRadius: '8px'
+  }
+};
+
 provide('adminTimeRange', timeRange);
 
 const sideMenus = computed(() => [
   { path: '/', label: '运营总览', icon: LayoutDashboard, badge: 0 },
+  { path: '/models', label: '模型与网关', icon: Cpu, badge: 0 },
+  { path: '/prompts', label: 'Agent 提示词', icon: Bot, badge: 0 },
+  { path: '/skills', label: '平台 Skill', icon: Wand2, badge: 0 },
+  { path: '/schedules', label: '插件与定时任务', icon: Clock, badge: 0 },
   { path: '/audits', label: '审核队列', icon: ClipboardCheck, badge: pendingCount.value },
   { path: '/orders', label: '订单与分账', icon: Receipt, badge: 0 },
   { path: '/governance', label: '用户与资产治理', icon: Users, badge: 0 }
@@ -29,12 +55,20 @@ const sideMenus = computed(() => [
 
 const mobileTabs = [
   { path: '/', label: '总览', icon: LayoutDashboard },
+  { path: '/models', label: '模型', icon: Cpu },
+  { path: '/prompts', label: '提示词', icon: Bot },
+  { path: '/skills', label: 'Skill', icon: Wand2 },
+  { path: '/schedules', label: '定时', icon: Clock },
   { path: '/audits', label: '审核', icon: ClipboardCheck },
   { path: '/orders', label: '订单', icon: Receipt },
   { path: '/governance', label: '治理', icon: Users }
 ];
 
 const currentPageTitle = computed(() => {
+  if (route.path === '/models') return '模型 API 与平台展示控制';
+  if (route.path === '/prompts') return '内置 Agent 系统提示词管理';
+  if (route.path === '/skills') return '平台级 Skill 上传与管理中心';
+  if (route.path === '/schedules') return 'AgentOS 插件上传与定时任务调度';
   if (route.path === '/audits') return '审核队列';
   if (route.path === '/orders') return '订单与分账';
   if (route.path === '/governance') return '用户与资产治理';
@@ -139,7 +173,10 @@ async function exportReport() {
 </script>
 
 <template>
-  <div class="h-screen w-screen overflow-hidden flex bg-[#FAF8F6] text-[#16181D]">
+  <NConfigProvider :theme-overrides="naiveThemeOverrides" :locale="zhCN" :date-locale="dateZhCN">
+    <NMessageProvider>
+      <NDialogProvider>
+        <div class="h-screen w-screen overflow-hidden flex bg-[#FAF8F6] text-[#16181D]">
     <!-- 左侧独立后台导航栏 -->
     <aside class="hidden md:flex w-[224px] shrink-0 h-screen bg-white border-r border-[#EFEAE6] flex-col justify-between select-none">
       <div>
@@ -260,6 +297,9 @@ async function exportReport() {
         <component :is="item.icon" class="w-4 h-4" />
         <span>{{ item.label }}</span>
       </button>
-    </nav>
-  </div>
+      </nav>
+        </div>
+      </NDialogProvider>
+    </NMessageProvider>
+  </NConfigProvider>
 </template>
