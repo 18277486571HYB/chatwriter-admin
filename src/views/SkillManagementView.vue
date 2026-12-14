@@ -16,8 +16,7 @@ import {
   CloudUpload,
   FolderOpen,
   Sparkles,
-  Lock,
-  Star
+  Lock
 } from 'lucide-vue-next';
 import { adminApi } from '@/api/adminApi';
 
@@ -74,7 +73,6 @@ const selectedId = ref<number | null>(null);
 const loading = ref(false);
 const saving = ref(false);
 const syncingId = ref<number | null>(null);
-const togglingDefaultId = ref<number | null>(null);
 const syncingAll = ref(false);
 const deletingId = ref<number | null>(null);
 const expandedResourceIdx = ref<number | null>(null);
@@ -286,26 +284,6 @@ async function quickToggleEnabled(skill: AdminSkillVO) {
     }
   } catch (err: any) {
     showToast(err?.response?.data?.message || err?.message || '切换启停失败', true);
-  }
-}
-
-async function quickToggleDefault(skill: AdminSkillVO) {
-  togglingDefaultId.value = skill.id;
-  try {
-    const next = !skill.isDefault;
-    const res: any = await adminApi.patch(`/admin/platform-skills/${skill.id}/default`, { isDefault: next });
-    if (res?.code === 0) {
-      showToast(
-        next
-          ? `已将「${skill.name}」设为主编 Agent 默认技法（创作者打开工作台将自动挂载）`
-          : `已取消「${skill.name}」的主编默认状态`
-      );
-      await loadAll(skill.id);
-    }
-  } catch (err: any) {
-    showToast(err?.response?.data?.message || err?.message || '切换主编默认失败', true);
-  } finally {
-    togglingDefaultId.value = null;
   }
 }
 
@@ -637,13 +615,6 @@ onMounted(() => loadAll());
 
           <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
             <span
-              v-if="item.isDefault"
-              class="px-1.5 py-0.5 rounded font-semibold bg-[#FDF2F2] border border-[#F6C8CC] text-[#D6333F] inline-flex items-center gap-0.5"
-            >
-              <Star class="w-2.5 h-2.5 fill-current" />
-              主编默认
-            </span>
-            <span
               class="px-1.5 py-0.5 rounded font-medium"
               :class="
                 item.visibility === 'PLATFORM'
@@ -711,21 +682,6 @@ onMounted(() => loadAll());
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              @click="quickToggleDefault(currentSkill)"
-              :disabled="togglingDefaultId === currentSkill.id"
-              class="px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 transition-colors disabled:opacity-50"
-              :class="
-                currentSkill.isDefault
-                  ? 'bg-[#FDF2F2] border-[#D6333F] text-[#D6333F] hover:bg-[#FBE3E5]'
-                  : 'bg-white border-[#EFEAE6] text-[#5C606B] hover:border-[#D6333F] hover:text-[#D6333F]'
-              "
-              title="点击一键设置或取消为主编 Agent 默认自动引用的写作技法（支持叠加多个默认）"
-            >
-              <Star class="w-3.5 h-3.5" :class="currentSkill.isDefault ? 'fill-current' : ''" />
-              <span>{{ currentSkill.isDefault ? '主编默认（点击取消）' : '设为主编默认' }}</span>
-            </button>
             <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#16181D] cursor-pointer mr-1">
               <input
                 type="checkbox"
