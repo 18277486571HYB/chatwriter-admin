@@ -18,6 +18,7 @@ import {
   Sparkles,
   Lock
 } from 'lucide-vue-next';
+import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
 
 interface SkillResourceVO {
@@ -69,6 +70,11 @@ const skills = ref<AdminSkillVO[]>([]);
 const stats = reactive({ total: 0, platformCount: 0, enabledCount: 0, defaultCount: 0 });
 const filterVisibility = ref<'ALL' | 'PLATFORM' | 'PUBLIC' | 'PRIVATE'>('ALL');
 const searchKeyword = ref('');
+const currentPage = ref(1);
+const pageSize = 20;
+const totalCount = ref(0);
+const loadingDetail = ref(false);
+const loadedDetailId = ref<number | null>(null);
 const selectedId = ref<number | null>(null);
 const loading = ref(false);
 const saving = ref(false);
@@ -137,6 +143,30 @@ const currentSkill = computed(
   () => skills.value.find((s) => s.id === selectedId.value) || skills.value[0] || null
 );
 
+async function fetchSkillDetail(id: number) {
+  if (!id || id <= 0) return;
+  loadingDetail.value = true;
+  try {
+    const res: any = await adminApi.get(`/admin/platform-skills/${id}`);
+    if (res?.code === 0 && res.data) {
+      const detail: AdminSkillVO = res.data;
+      const idx = skills.value.findIndex((s) => s.id === detail.id);
+      if (idx >= 0) {
+        skills.value[idx] = detail;
+      }
+      loadedDetailId.value = detail.id;
+      if (selectedId.value === detail.id) {
+        draft.promptTemplate = detail.promptTemplate || '';
+        draft.resources = (detail.resources || []).map((r) => ({ path: r.path, content: r.content }));
+      }
+    }
+  } catch (err: any) {
+    showToast(err?.response?.data?.message || '加载 Skill 详情失败', true);
+  } finally {
+    loadingDetail.value = false;
+  }
+}
+
 watch(
   currentSkill,
   (item) => {
@@ -157,6 +187,9 @@ watch(
     draft.isFree = Boolean(item.isFree);
     draft.enabled = Boolean(item.enabled);
     expandedResourceIdx.value = null;
+    if (item.id > 0 && loadedDetailId.value !== item.id && !item.promptTemplate) {
+      void fetchSkillDetail(item.id);
+    }
   },
   { immediate: true }
 );
@@ -166,7 +199,7 @@ const draftTokens = computed(() => Math.max(1, Math.ceil(draftChars.value * 1.35
 
 const isDirty = computed(() => {
   const item = currentSkill.value;
-  if (!item) return false;
+  if (!item || loadingDetail.value) return false;
   return (
     draft.name.trim() !== (item.name || '').trim() ||
     draft.slashCommand.trim() !== (item.slashCommand || '').trim() ||
@@ -187,15 +220,23 @@ const isDirty = computed(() => {
   );
 });
 
-async function loadAll(preferredId?: number | null) {
+async function loadAll(preferredId?: number | null, targetPage?: number) {
   loading.value = true;
+  if (typeof targetPage === 'number' && targetPage >= 1) {
+    currentPage.value = targetPage;
+  }
   try {
-    const params: Record<string, string> = {};
+    const params: Record<string, string | number> = {
+      page: currentPage.value,
+      size: pageSize
+    };
     if (filterVisibility.value !== 'ALL') params.visibility = filterVisibility.value;
     if (searchKeyword.value.trim()) params.keyword = searchKeyword.value.trim();
     const res: any = await adminApi.get('/admin/platform-skills', { params });
     if (res?.code === 0 && res.data) {
-      skills.value = res.data.skills || [];
+      skills.value = res.data.skills || res.data.items || [];
+      totalCount.value = Number(res.data.total ?? skills.value.length);
+      loadedDetailId.value = null;
       if (res.data.stats) {
         stats.total = Number(res.data.stats.total || 0);
         stats.platformCount = Number(res.data.stats.platformCount || 0);
@@ -641,7 +682,7 @@ onMounted(() => loadAll());
           </div>
 
           <div class="flex items-center justify-between text-[10.5px] text-[#8A8E99] pt-1 border-t border-[#F4F0EC] tabular-nums">
-            <span>{{ item.charCount }} 字 · {{ item.installCount.toLocaleString() }} 次调用</span>
+            <span>{{ item.installCount.toLocaleString() }} 次调用</span>
             <span
               :class="item.agentosSyncStatus === 'SYNCED' ? 'text-[#1D6F6A] font-medium' : 'text-[#8A8E99]'"
             >
@@ -653,6 +694,15 @@ onMounted(() => loadAll());
             </span>
           </div>
         </button>
+        <div class="bg-white rounded-xl border border-[#EFEAE6] overflow-hidden">
+          <AdminPagination
+            :page="currentPage"
+            :size="pageSize"
+            :total="totalCount"
+            :loading="loading"
+            @update:page="(p) => loadAll(null, p)"
+          />
+        </div>
       </div>
 
       <!-- 右侧：Skill 详情编辑与资源管理 -->

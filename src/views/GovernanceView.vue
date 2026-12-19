@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { Users, BookOpen, Wand2, PlusCircle, HardDrive, CheckCircle2, RefreshCw } from 'lucide-vue-next';
+import { ref, onMounted, watch } from 'vue';
+import { Users, BookOpen, Wand2, PlusCircle, HardDrive, CheckCircle2, RefreshCw, Search } from 'lucide-vue-next';
+import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
 
 const activeTab = ref<'wallets' | 'books' | 'skills' | 'storage'>('wallets');
 const wallets = ref<any[]>([]);
+const walletsTotal = ref(0);
+const walletsPage = ref(1);
 const books = ref<any[]>([]);
+const booksTotal = ref(0);
+const booksPage = ref(1);
 const skills = ref<any[]>([]);
+const skillsTotal = ref(0);
+const skillsPage = ref(1);
+const keyword = ref('');
+const pageSize = 20;
+const loadingTab = ref(false);
 const storageStatus = ref<any>(null);
 const switchingStorage = ref(false);
 const toast = ref('');
@@ -48,18 +58,74 @@ function showToast(msg: string, isError = false) {
   }, 3000);
 }
 
-async function loadAll() {
-  const [w, b, s, st]: any[] = await Promise.all([
-    adminApi.get('/admin/wallets'),
-    adminApi.get('/admin/books'),
-    adminApi.get('/admin/skills'),
-    adminApi.get('/admin/storage')
-  ]);
-  if (w?.code === 0) wallets.value = w.data || [];
-  if (b?.code === 0) books.value = b.data || [];
-  if (s?.code === 0) skills.value = s.data || [];
+async function loadWallets(page = 1) {
+  loadingTab.value = true;
+  try {
+    const res: any = await adminApi.get('/admin/wallets/page', {
+      params: { keyword: keyword.value.trim() || undefined, page, size: pageSize }
+    });
+    if (res?.code === 0 && res.data) {
+      wallets.value = res.data.items || [];
+      walletsTotal.value = Number(res.data.total || 0);
+      walletsPage.value = Number(res.data.page || page);
+    }
+  } finally {
+    loadingTab.value = false;
+  }
+}
+
+async function loadBooks(page = 1) {
+  loadingTab.value = true;
+  try {
+    const res: any = await adminApi.get('/admin/books/page', {
+      params: { keyword: keyword.value.trim() || undefined, page, size: pageSize }
+    });
+    if (res?.code === 0 && res.data) {
+      books.value = res.data.items || [];
+      booksTotal.value = Number(res.data.total || 0);
+      booksPage.value = Number(res.data.page || page);
+    }
+  } finally {
+    loadingTab.value = false;
+  }
+}
+
+async function loadSkills(page = 1) {
+  loadingTab.value = true;
+  try {
+    const res: any = await adminApi.get('/admin/skills/page', {
+      params: { keyword: keyword.value.trim() || undefined, page, size: pageSize }
+    });
+    if (res?.code === 0 && res.data) {
+      skills.value = res.data.items || [];
+      skillsTotal.value = Number(res.data.total || 0);
+      skillsPage.value = Number(res.data.page || page);
+    }
+  } finally {
+    loadingTab.value = false;
+  }
+}
+
+async function loadStorage() {
+  const st: any = await adminApi.get('/admin/storage');
   if (st?.code === 0 && st.data) storageStatus.value = st.data;
 }
+
+async function loadCurrentTab(page = 1) {
+  if (activeTab.value === 'wallets') return loadWallets(page);
+  if (activeTab.value === 'books') return loadBooks(page);
+  if (activeTab.value === 'skills') return loadSkills(page);
+  return loadStorage();
+}
+
+async function loadAll() {
+  await Promise.all([loadWallets(walletsPage.value), loadStorage()]);
+}
+
+watch(activeTab, () => {
+  keyword.value = '';
+  void loadCurrentTab(1);
+});
 
 async function switchStorageMode(mode: string) {
   switchingStorage.value = true;
@@ -106,21 +172,21 @@ onMounted(loadAll);
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
           :class="activeTab === 'wallets' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
-          <Users class="w-3.5 h-3.5" /> 创作者钱包 ({{ wallets.length }})
+          <Users class="w-3.5 h-3.5" /> 创作者钱包 ({{ walletsTotal || wallets.length }})
         </button>
         <button
           @click="activeTab = 'books'"
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
           :class="activeTab === 'books' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
-          <BookOpen class="w-3.5 h-3.5" /> 全站作品 ({{ books.length }})
+          <BookOpen class="w-3.5 h-3.5" /> 全站作品 ({{ booksTotal || books.length }})
         </button>
         <button
           @click="activeTab = 'skills'"
           class="px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors tabular-nums"
           :class="activeTab === 'skills' ? 'bg-[#D6333F] text-white' : 'text-[#5C606B] hover:text-[#16181D]'"
         >
-          <Wand2 class="w-3.5 h-3.5" /> 技能管控 ({{ skills.length }})
+          <Wand2 class="w-3.5 h-3.5" /> 技能管控 ({{ skillsTotal || skills.length }})
         </button>
         <button
           @click="activeTab = 'storage'"
@@ -144,57 +210,86 @@ onMounted(loadAll);
       {{ toast }}
     </div>
 
-    <!-- Wallets -->
-    <div v-if="activeTab === 'wallets'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div
-        v-for="w in wallets"
-        :key="w.id"
-        class="bg-white rounded-lg border border-[#EFEAE6] p-4 flex items-center justify-between gap-3"
+    <!-- 通用关键词搜索条 -->
+    <div v-if="activeTab !== 'storage'" class="flex items-center gap-2">
+      <div class="relative flex-1 max-w-sm">
+        <Search class="w-3.5 h-3.5 text-[#8A8E99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          v-model="keyword"
+          type="text"
+          @keydown.enter="loadCurrentTab(1)"
+          placeholder="输入关键词回车筛选…"
+          class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-[#EFEAE6] text-xs outline-none focus:border-[#D6333F]"
+        />
+      </div>
+      <button
+        type="button"
+        @click="loadCurrentTab(1)"
+        class="h-9 px-3.5 rounded-lg bg-white border border-[#EFEAE6] hover:border-[#D6333F] text-xs font-medium text-[#16181D]"
       >
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-serif text-sm font-bold text-[#16181D]">{{ w.nickname }}</span>
-            <span class="px-2 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F] text-[10.5px] font-medium">{{ w.tier }}</span>
-          </div>
-          <div class="text-xs text-[#5C606B] mt-1 tabular-nums">
-            ID: {{ w.userId }} · 余额 <strong class="text-[#16181D]">{{ Number(w.creditsBalance).toLocaleString() }}</strong> 点
-          </div>
-        </div>
-        <button
-          @click="grantCredits(w.id)"
-          class="px-3 py-1.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] hover:border-[#D6333F] text-[#D6333F] text-xs font-medium flex items-center gap-1 shrink-0 transition-colors tabular-nums"
+        查询
+      </button>
+    </div>
+
+    <!-- Wallets -->
+    <div v-if="activeTab === 'wallets'" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          v-for="w in wallets"
+          :key="w.id"
+          class="bg-white rounded-lg border border-[#EFEAE6] p-4 flex items-center justify-between gap-3"
         >
-          <PlusCircle class="w-3.5 h-3.5" /> +5,000 点
-        </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-serif text-sm font-bold text-[#16181D]">{{ w.nickname }}</span>
+              <span class="px-2 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F] text-[10.5px] font-medium">{{ w.tier }}</span>
+            </div>
+            <div class="text-xs text-[#5C606B] mt-1 tabular-nums">
+              ID: {{ w.userId }} · 余额 <strong class="text-[#16181D]">{{ Number(w.creditsBalance).toLocaleString() }}</strong> 点
+            </div>
+          </div>
+          <button
+            @click="grantCredits(w.id)"
+            class="px-3 py-1.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] hover:border-[#D6333F] text-[#D6333F] text-xs font-medium flex items-center gap-1 shrink-0 transition-colors tabular-nums"
+          >
+            <PlusCircle class="w-3.5 h-3.5" /> +5,000 点
+          </button>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">
+        <AdminPagination :page="walletsPage" :size="pageSize" :total="walletsTotal" :loading="loadingTab" @update:page="loadWallets" />
       </div>
     </div>
 
     <!-- Books -->
-    <div v-else-if="activeTab === 'books'" class="bg-white rounded-lg border border-[#EFEAE6] overflow-x-auto">
-      <table class="w-full text-left text-xs">
-        <thead class="bg-[#FAF8F6] border-b border-[#EFEAE6] text-[#5C606B]">
-          <tr>
-            <th class="px-4 py-3 font-semibold">作品名</th>
-            <th class="px-4 py-3 font-semibold">载体定位</th>
-            <th class="px-4 py-3 font-semibold">题材分类</th>
-            <th class="px-4 py-3 font-semibold">总字数</th>
-            <th class="px-4 py-3 font-semibold">状态</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[#F1EFEA]">
-          <tr v-for="b in books" :key="b.id" class="hover:bg-[#FAF8F6]">
-            <td class="px-4 py-3 font-serif font-semibold text-[#16181D]">{{ b.title }}</td>
-            <td class="px-4 py-3 text-[#5C606B]">{{ b.positioning }}</td>
-            <td class="px-4 py-3 text-[#5C606B]">{{ b.category }}</td>
-            <td class="px-4 py-3 font-mono tabular-nums text-[#16181D]">{{ Number(b.totalWords || 0).toLocaleString() }}</td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-medium">
-                {{ b.status }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div v-else-if="activeTab === 'books'" class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#FAF8F6] border-b border-[#EFEAE6] text-[#5C606B]">
+            <tr>
+              <th class="px-4 py-3 font-semibold">作品名</th>
+              <th class="px-4 py-3 font-semibold">载体定位</th>
+              <th class="px-4 py-3 font-semibold">题材分类</th>
+              <th class="px-4 py-3 font-semibold">总字数</th>
+              <th class="px-4 py-3 font-semibold">状态</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F1EFEA]">
+            <tr v-for="b in books" :key="b.id" class="hover:bg-[#FAF8F6]">
+              <td class="px-4 py-3 font-serif font-semibold text-[#16181D]">{{ b.title }}</td>
+              <td class="px-4 py-3 text-[#5C606B]">{{ b.positioning }}</td>
+              <td class="px-4 py-3 text-[#5C606B]">{{ b.category }}</td>
+              <td class="px-4 py-3 font-mono tabular-nums text-[#16181D]">{{ Number(b.totalWords || 0).toLocaleString() }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-medium">
+                  {{ b.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <AdminPagination :page="booksPage" :size="pageSize" :total="booksTotal" :loading="loadingTab" @update:page="loadBooks" />
     </div>
 
     <!-- Skills -->
@@ -210,7 +305,7 @@ onMounted(loadAll);
             <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#FDF2F2] text-[#D6333F]">{{ s.slashCommand }}</span>
             <span class="text-[11px] text-[#8A8E99] tabular-nums">调用 {{ s.installCount }} 次</span>
           </div>
-          <div class="text-xs text-[#5C606B] mt-1">{{ s.description }}</div>
+          <div class="text-xs text-[#5C606B] mt-1">{{ s.category || '通用创作' }} · {{ s.visibility }}</div>
         </div>
         <button
           @click="toggleSkill(s.id)"
@@ -223,6 +318,9 @@ onMounted(loadAll);
         >
           {{ s.enabled === 1 ? '已启用（点击停用）' : '已停用（点击启用）' }}
         </button>
+      </div>
+      <div class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">
+        <AdminPagination :page="skillsPage" :size="pageSize" :total="skillsTotal" :loading="loadingTab" @update:page="loadSkills" />
       </div>
     </div>
 

@@ -1,17 +1,29 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { CheckCircle, XCircle, ShieldCheck } from 'lucide-vue-next';
+import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
 
 const items = ref<any[]>([]);
 const statusFilter = ref<'PENDING' | 'ALL'>('PENDING');
+const page = ref(1);
+const size = 20;
+const total = ref(0);
+const loading = ref(false);
 const toast = ref('');
 
-async function loadItems() {
-  const endpoint = statusFilter.value === 'PENDING' ? '/admin/audits/pending' : '/admin/market-items';
-  const res: any = await adminApi.get(endpoint);
-  if (res?.code === 0 && Array.isArray(res.data)) {
-    items.value = res.data;
+async function loadItems(targetPage = 1) {
+  loading.value = true;
+  try {
+    const endpoint = statusFilter.value === 'PENDING' ? '/admin/audits/pending/page' : '/admin/market-items/page';
+    const res: any = await adminApi.get(endpoint, { params: { page: targetPage, size } });
+    if (res?.code === 0 && res.data) {
+      items.value = Array.isArray(res.data.items) ? res.data.items : [];
+      total.value = Number(res.data.total || 0);
+      page.value = Number(res.data.page || targetPage);
+    }
+  } finally {
+    loading.value = false;
   }
 }
 
@@ -117,6 +129,9 @@ onMounted(loadItems);
           </button>
         </div>
       </div>
+    </div>
+    <div v-if="total > 0" class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">
+      <AdminPagination :page="page" :size="size" :total="total" :loading="loading" @update:page="loadItems" />
     </div>
   </div>
 </template>

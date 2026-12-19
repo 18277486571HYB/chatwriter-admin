@@ -1,18 +1,39 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Receipt } from 'lucide-vue-next';
+import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
 
 const orders = ref<any[]>([]);
+const page = ref(1);
+const size = 20;
+const total = ref(0);
+const loading = ref(false);
+const totalOrdersCount = ref(0);
+const totalGmv = ref(0);
+const totalFee = ref(0);
 
-const totalGmv = computed(() => orders.value.reduce((acc, o) => acc + (o.priceCents || 0), 0));
-const totalFee = computed(() => orders.value.reduce((acc, o) => acc + (o.platformFeeCents || 0), 0));
-
-onMounted(async () => {
-  const res: any = await adminApi.get('/admin/orders');
-  if (res?.code === 0 && Array.isArray(res.data)) {
-    orders.value = res.data;
+async function loadOrders(targetPage = 1) {
+  loading.value = true;
+  try {
+    const res: any = await adminApi.get('/admin/orders/page', { params: { page: targetPage, size } });
+    if (res?.code === 0 && res.data) {
+      orders.value = Array.isArray(res.data.items) ? res.data.items : [];
+      total.value = Number(res.data.total || 0);
+      page.value = Number(res.data.page || targetPage);
+      if (res.data.summary) {
+        totalOrdersCount.value = Number(res.data.summary.totalOrders || 0);
+        totalGmv.value = Number(res.data.summary.totalGmvCents || 0);
+        totalFee.value = Number(res.data.summary.totalPlatformFeeCents || 0);
+      }
+    }
+  } finally {
+    loading.value = false;
   }
+}
+
+onMounted(() => {
+  void loadOrders(1);
 });
 </script>
 
@@ -26,7 +47,7 @@ onMounted(async () => {
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white rounded-lg border border-[#EFEAE6] p-4">
         <div class="text-xs text-[#5C606B]">累计订单数</div>
-        <div class="text-2xl font-bold text-[#16181D] mt-1.5 tabular-nums">{{ orders.length }} 笔</div>
+        <div class="text-2xl font-bold text-[#16181D] mt-1.5 tabular-nums">{{ totalOrdersCount }} 笔</div>
       </div>
       <div class="bg-white rounded-lg border border-[#EFEAE6] p-4">
         <div class="text-xs text-[#5C606B]">集市成交总额</div>
@@ -77,6 +98,7 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+      <AdminPagination :page="page" :size="size" :total="total" :loading="loading" @update:page="loadOrders" />
     </div>
   </div>
 </template>

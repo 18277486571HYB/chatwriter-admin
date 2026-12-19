@@ -142,17 +142,17 @@ const chartSeries = computed(() => {
 async function loadAll() {
   const [ov, w, pa, ord, led, gw]: any[] = await Promise.all([
     adminApi.get('/admin/overview'),
-    adminApi.get('/admin/wallets'),
-    adminApi.get('/admin/audits/pending'),
-    adminApi.get('/admin/orders'),
-    adminApi.get('/admin/ledger'),
+    adminApi.get('/admin/wallets/page', { params: { page: 1, size: 10 } }),
+    adminApi.get('/admin/audits/pending/page', { params: { page: 1, size: 10 } }),
+    adminApi.get('/admin/orders/page', { params: { page: 1, size: 10 } }),
+    adminApi.get('/admin/ledger/page', { params: { page: 1, size: 20 } }),
     adminApi.get('/admin/gateway-config')
   ]);
   if (ov?.code === 0 && ov.data) overview.value = ov.data;
-  if (w?.code === 0) wallets.value = w.data || [];
-  if (pa?.code === 0) pendingAudits.value = pa.data || [];
-  if (ord?.code === 0) orders.value = ord.data || [];
-  if (led?.code === 0) ledger.value = led.data || [];
+  if (w?.code === 0) wallets.value = w.data?.items || [];
+  if (pa?.code === 0) pendingAudits.value = pa.data?.items || [];
+  if (ord?.code === 0) orders.value = ord.data?.items || [];
+  if (led?.code === 0) ledger.value = led.data?.items || [];
   if (gw?.code === 0 && gw.data) {
     backupChannels.value = {
       gemini: Boolean(gw.data.gemini),
