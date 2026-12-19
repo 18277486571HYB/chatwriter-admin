@@ -17,6 +17,7 @@ import {
   Cpu,
   Bot,
   Wand2,
+  Tags,
   Clock,
   Feather,
   Download,
@@ -47,6 +48,7 @@ const sideMenus = computed(() => [
   { path: '/models', label: '模型与网关', icon: Cpu, badge: 0 },
   { path: '/prompts', label: 'Agent 提示词', icon: Bot, badge: 0 },
   { path: '/skills', label: '平台 Skill', icon: Wand2, badge: 0 },
+  { path: '/tags', label: '题材与元素标签', icon: Tags, badge: 0 },
   { path: '/schedules', label: '插件与定时任务', icon: Clock, badge: 0 },
   { path: '/audits', label: '审核队列', icon: ClipboardCheck, badge: pendingCount.value },
   { path: '/orders', label: '订单与分账', icon: Receipt, badge: 0 },
@@ -58,6 +60,7 @@ const mobileTabs = [
   { path: '/models', label: '模型', icon: Cpu },
   { path: '/prompts', label: '提示词', icon: Bot },
   { path: '/skills', label: 'Skill', icon: Wand2 },
+  { path: '/tags', label: '标签', icon: Tags },
   { path: '/schedules', label: '定时', icon: Clock },
   { path: '/audits', label: '审核', icon: ClipboardCheck },
   { path: '/orders', label: '订单', icon: Receipt },
@@ -68,6 +71,7 @@ const currentPageTitle = computed(() => {
   if (route.path === '/models') return '模型 API 与平台展示控制';
   if (route.path === '/prompts') return '内置 Agent 系统提示词管理';
   if (route.path === '/skills') return '平台级 Skill 上传与管理中心';
+  if (route.path === '/tags') return '作品主分类与核心元素标签管理';
   if (route.path === '/schedules') return 'AgentOS 插件上传与定时任务调度';
   if (route.path === '/audits') return '审核队列';
   if (route.path === '/orders') return '订单与分账';

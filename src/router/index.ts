@@ -8,6 +8,7 @@ const routes = [
   { path: '/models', name: 'models', component: () => import('@/views/ModelCenterView.vue') },
   { path: '/prompts', name: 'prompts', component: () => import('@/views/AgentPromptView.vue') },
   { path: '/skills', name: 'skills', component: () => import('@/views/SkillManagementView.vue') },
+  { path: '/tags', name: 'tags', component: () => import('@/views/BookTagManagementView.vue') },
   { path: '/schedules', name: 'schedules', component: () => import('@/views/ScheduledJobsView.vue') }
 ];
 
