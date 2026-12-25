@@ -45,13 +45,15 @@ provide('adminTimeRange', timeRange);
 
 const sideMenus = computed(() => [
   { path: '/', label: '运营总览', icon: LayoutDashboard, badge: 0 },
+  { path: '/payments', label: '支付与商品', icon: Receipt, badge: 0 },
+  { path: '/ops', label: '商业运营', icon: ClipboardCheck, badge: 0 },
   { path: '/models', label: '模型与网关', icon: Cpu, badge: 0 },
   { path: '/prompts', label: 'Agent 提示词', icon: Bot, badge: 0 },
   { path: '/skills', label: '平台 Skill', icon: Wand2, badge: 0 },
   { path: '/tags', label: '题材与元素标签', icon: Tags, badge: 0 },
   { path: '/schedules', label: '插件与定时任务', icon: Clock, badge: 0 },
   { path: '/audits', label: '审核队列', icon: ClipboardCheck, badge: pendingCount.value },
-  { path: '/orders', label: '订单与分账', icon: Receipt, badge: 0 },
+  { path: '/orders', label: '集市订单', icon: Receipt, badge: 0 },
   { path: '/governance', label: '用户与资产治理', icon: Users, badge: 0 }
 ]);
 
@@ -68,6 +70,8 @@ const mobileTabs = [
 ];
 
 const currentPageTitle = computed(() => {
+  if (route.path === '/payments') return '支付通道、SKU 定价与订单退款';
+  if (route.path === '/ops') return '兑换码、公告、举报治理与工单';
   if (route.path === '/models') return '模型 API 与平台展示控制';
   if (route.path === '/prompts') return '内置 Agent 系统提示词管理';
   if (route.path === '/skills') return '平台级 Skill 上传与管理中心';
@@ -79,7 +83,14 @@ const currentPageTitle = computed(() => {
   return '运营总览';
 });
 
+function handleAdminLogout() {
+  localStorage.removeItem('cw_admin_token');
+  localStorage.removeItem('cw_admin_user');
+  void router.replace('/login');
+}
+
 onMounted(async () => {
+  if (!localStorage.getItem('cw_admin_token')) return;
   try {
     const res: any = await adminApi.get('/admin/overview');
     if (res?.code === 0 && res.data) {
@@ -180,7 +191,8 @@ async function exportReport() {
   <NConfigProvider :theme-overrides="naiveThemeOverrides" :locale="zhCN" :date-locale="dateZhCN">
     <NMessageProvider>
       <NDialogProvider>
-        <div class="h-screen w-screen overflow-hidden flex bg-[#FAF8F6] text-[#16181D]">
+        <RouterView v-if="route.meta.public" />
+        <div v-else class="h-screen w-screen overflow-hidden flex bg-[#FAF8F6] text-[#16181D]">
     <!-- 左侧独立后台导航栏 -->
     <aside class="hidden md:flex w-[224px] shrink-0 h-screen bg-white border-r border-[#EFEAE6] flex-col justify-between select-none">
       <div>
@@ -228,6 +240,13 @@ async function exportReport() {
           <span>创作者前台</span>
           <ExternalLink class="w-3.5 h-3.5" />
         </a>
+        <button
+          type="button"
+          @click="handleAdminLogout"
+          class="w-full px-3 py-1.5 rounded-lg border border-[#EFEAE6] hover:border-rose-300 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors"
+        >
+          退出管理员登录
+        </button>
         <div class="px-3 py-2 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] flex items-center justify-between text-[11.5px] text-[#5C606B]">
           <div class="flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>

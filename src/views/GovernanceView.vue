@@ -3,6 +3,9 @@ import { ref, onMounted, watch } from 'vue';
 import { Users, BookOpen, Wand2, PlusCircle, HardDrive, CheckCircle2, RefreshCw, Search } from 'lucide-vue-next';
 import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
+import { useAdminConfirm } from '@/composables/useAdminConfirm';
+
+const { confirmAction } = useAdminConfirm();
 
 const activeTab = ref<'wallets' | 'books' | 'skills' | 'storage'>('wallets');
 const wallets = ref<any[]>([]);
@@ -150,6 +153,25 @@ async function grantCredits(walletId: number) {
   await loadAll();
 }
 
+async function toggleWalletFreeze(w: any) {
+  const isFrozen = String(w.accountStatus || 'ACTIVE').toUpperCase() === 'FROZEN';
+  const ok = await confirmAction({
+    title: isFrozen ? '解冻账号确认' : '冻结账号确认',
+    content: isFrozen
+      ? `确定解冻创作者「${w.nickname}」账号并恢复正常使用吗？`
+      : `确定冻结创作者「${w.nickname}」账号吗？冻结后将拦截其全部 AI 调用与付费操作。`,
+    positiveText: isFrozen ? '确认解冻' : '确认冻结',
+    type: isFrozen ? 'warning' : 'error'
+  });
+  if (!ok) return;
+  await adminApi.post(`/admin/wallets/${w.id}/status`, {
+    status: isFrozen ? 'ACTIVE' : 'FROZEN',
+    reason: isFrozen ? '' : '管理员风控冻结'
+  });
+  showToast(isFrozen ? '账号已解冻' : '账号已冻结');
+  await loadAll();
+}
+
 async function toggleSkill(skillId: number) {
   await adminApi.post(`/admin/skills/${skillId}/toggle`);
   showToast('写作技能启停状态已更新');
@@ -248,12 +270,25 @@ onMounted(loadAll);
               ID: {{ w.userId }} · 余额 <strong class="text-[#16181D]">{{ Number(w.creditsBalance).toLocaleString() }}</strong> 点
             </div>
           </div>
-          <button
-            @click="grantCredits(w.id)"
-            class="px-3 py-1.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] hover:border-[#D6333F] text-[#D6333F] text-xs font-medium flex items-center gap-1 shrink-0 transition-colors tabular-nums"
-          >
-            <PlusCircle class="w-3.5 h-3.5" /> +5,000 点
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              @click="grantCredits(w.id)"
+              class="px-3 py-1.5 rounded-lg bg-[#FAF8F6] border border-[#EFEAE6] hover:border-[#D6333F] text-[#D6333F] text-xs font-medium flex items-center gap-1 transition-colors tabular-nums"
+            >
+              <PlusCircle class="w-3.5 h-3.5" /> +5,000 点
+            </button>
+            <button
+              @click="toggleWalletFreeze(w)"
+              class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
+              :class="
+                String(w.accountStatus || 'ACTIVE').toUpperCase() === 'FROZEN'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-rose-200 bg-rose-50 text-rose-600'
+              "
+            >
+              {{ String(w.accountStatus || 'ACTIVE').toUpperCase() === 'FROZEN' ? '解冻' : '冻结' }}
+            </button>
+          </div>
         </div>
       </div>
       <div class="bg-white rounded-lg border border-[#EFEAE6] overflow-hidden">

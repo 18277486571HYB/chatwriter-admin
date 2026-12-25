@@ -48,6 +48,12 @@ interface AiModelAdminVO {
   sortOrder: number;
   contextWindowTokens?: number;
   effectiveContextWindowTokens?: number;
+  inputCreditsPer1k?: number;
+  outputCreditsPer1k?: number;
+  minChargeCredits?: number;
+  minTier?: string;
+  costFenPer1kInput?: number;
+  costFenPer1kOutput?: number;
   updatedAt?: string;
 }
 
@@ -80,7 +86,21 @@ const providerForm = reactive({
 
 // 行内编辑草稿（displayName / description / sortOrder / contextWindowTokens）
 const modelDrafts = reactive<
-  Record<number, { displayName: string; description: string; sortOrder: number; contextWindowTokens: number }>
+  Record<
+    number,
+    {
+      displayName: string;
+      description: string;
+      sortOrder: number;
+      contextWindowTokens: number;
+      inputCreditsPer1k: number;
+      outputCreditsPer1k: number;
+      minChargeCredits: number;
+      minTier: string;
+      costFenPer1kInput: number;
+      costFenPer1kOutput: number;
+    }
+  >
 >({});
 
 const CONTEXT_WINDOW_PRESETS = [
@@ -114,7 +134,13 @@ function hydrateDrafts(list: AiModelAdminVO[]) {
       displayName: m.displayName || m.modelId,
       description: m.description || '',
       sortOrder: m.sortOrder ?? 100,
-      contextWindowTokens: m.contextWindowTokens ?? 0
+      contextWindowTokens: m.contextWindowTokens ?? 0,
+      inputCreditsPer1k: m.inputCreditsPer1k ?? 2,
+      outputCreditsPer1k: m.outputCreditsPer1k ?? 6,
+      minChargeCredits: m.minChargeCredits ?? 5,
+      minTier: m.minTier || 'FREE',
+      costFenPer1kInput: m.costFenPer1kInput ?? 1,
+      costFenPer1kOutput: m.costFenPer1kOutput ?? 3
     };
   }
 }
@@ -301,7 +327,13 @@ function isModelDraftDirty(m: AiModelAdminVO): boolean {
     d.displayName.trim() !== (m.displayName || '').trim() ||
     d.description.trim() !== (m.description || '').trim() ||
     Number(d.sortOrder) !== Number(m.sortOrder ?? 100) ||
-    Number(d.contextWindowTokens) !== Number(m.contextWindowTokens ?? 0)
+    Number(d.contextWindowTokens) !== Number(m.contextWindowTokens ?? 0) ||
+    Number(d.inputCreditsPer1k) !== Number(m.inputCreditsPer1k ?? 2) ||
+    Number(d.outputCreditsPer1k) !== Number(m.outputCreditsPer1k ?? 6) ||
+    Number(d.minChargeCredits) !== Number(m.minChargeCredits ?? 5) ||
+    d.minTier !== (m.minTier || 'FREE') ||
+    Number(d.costFenPer1kInput) !== Number(m.costFenPer1kInput ?? 1) ||
+    Number(d.costFenPer1kOutput) !== Number(m.costFenPer1kOutput ?? 3)
   );
 }
 
@@ -314,7 +346,13 @@ async function saveModelMeta(m: AiModelAdminVO) {
       displayName: d.displayName.trim() || m.modelId,
       description: d.description.trim(),
       sortOrder: Number(d.sortOrder) || 100,
-      contextWindowTokens: Number(d.contextWindowTokens) || 0
+      contextWindowTokens: Number(d.contextWindowTokens) || 0,
+      inputCreditsPer1k: Number(d.inputCreditsPer1k) || 0,
+      outputCreditsPer1k: Number(d.outputCreditsPer1k) || 0,
+      minChargeCredits: Number(d.minChargeCredits) || 0,
+      minTier: d.minTier || 'FREE',
+      costFenPer1kInput: Number(d.costFenPer1kInput) || 0,
+      costFenPer1kOutput: Number(d.costFenPer1kOutput) || 0
     });
     if (res?.code === 0) {
       showToast(`已更新模型「${d.displayName || m.modelId}」对外展示信息`);
@@ -634,6 +672,33 @@ onMounted(loadAll);
                 />
                 <div class="text-[10px] text-[#8A8E99]">
                   生效：{{ formatWindowLabel(modelDrafts[m.id]?.contextWindowTokens || m.effectiveContextWindowTokens) }}
+                </div>
+                <div v-if="modelDrafts[m.id]" class="pt-1.5 space-y-1 border-t border-[#F1EFEA] text-[10px] text-[#5C606B]">
+                  <div class="flex items-center gap-1">
+                    <span>门槛</span>
+                    <NSelect
+                      v-model:value="modelDrafts[m.id].minTier"
+                      size="tiny"
+                      class="!w-24"
+                      :options="[
+                        { label: 'FREE', value: 'FREE' },
+                        { label: 'PRO', value: 'PRO' },
+                        { label: 'STUDIO', value: 'STUDIO' }
+                      ]"
+                    />
+                  </div>
+                  <div class="flex items-center gap-1 tabular-nums">
+                    <span>入/出点</span>
+                    <input v-model.number="modelDrafts[m.id].inputCreditsPer1k" type="number" min="0" class="w-11 px-1 py-0.5 rounded border border-[#EFEAE6]" title="每1K输入Token点数" />
+                    <span>/</span>
+                    <input v-model.number="modelDrafts[m.id].outputCreditsPer1k" type="number" min="0" class="w-11 px-1 py-0.5 rounded border border-[#EFEAE6]" title="每1K输出Token点数" />
+                  </div>
+                  <div class="flex items-center gap-1 tabular-nums">
+                    <span>底价分</span>
+                    <input v-model.number="modelDrafts[m.id].costFenPer1kInput" type="number" min="0" class="w-11 px-1 py-0.5 rounded border border-[#EFEAE6]" title="每1K输入成本(分)" />
+                    <span>/</span>
+                    <input v-model.number="modelDrafts[m.id].costFenPer1kOutput" type="number" min="0" class="w-11 px-1 py-0.5 rounded border border-[#EFEAE6]" title="每1K输出成本(分)" />
+                  </div>
                 </div>
               </td>
 

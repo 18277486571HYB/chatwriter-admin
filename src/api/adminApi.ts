@@ -13,4 +13,19 @@ adminApi.interceptors.request.use((config) => {
   return config;
 });
 
-adminApi.interceptors.response.use((res) => res.data);
+adminApi.interceptors.response.use(
+  (res) => res.data,
+  (error) => {
+    const status = error?.response?.status;
+    const url = String(error?.config?.url || '');
+    if (status === 401 && !url.includes('/auth/login')) {
+      localStorage.removeItem('cw_admin_token');
+      localStorage.removeItem('cw_admin_user');
+      if (!window.location.pathname.startsWith('/login')) {
+        const redirect = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `/login?redirect=${redirect}`;
+      }
+    }
+    return Promise.reject(error);
+  }
+);
