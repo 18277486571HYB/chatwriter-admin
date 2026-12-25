@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next';
 import AdminPagination from '@/components/AdminPagination.vue';
 import { adminApi } from '@/api/adminApi';
+import { useAdminConfirm } from '@/composables/useAdminConfirm';
 
 interface SkillResourceVO {
   path: string;
@@ -66,6 +67,7 @@ const CONTEXT_VAR_OPTIONS = [
   { key: 'foreshadowing', label: '待回收伏笔 (foreshadowing)' }
 ];
 
+const { confirmAction } = useAdminConfirm();
 const skills = ref<AdminSkillVO[]>([]);
 const stats = reactive({ total: 0, platformCount: 0, enabledCount: 0, defaultCount: 0 });
 const filterVisibility = ref<'ALL' | 'PLATFORM' | 'PUBLIC' | 'PRIVATE'>('ALL');
@@ -369,7 +371,13 @@ async function syncAllToAgentOs() {
 }
 
 async function deleteSkill(skill: AdminSkillVO) {
-  if (!window.confirm(`确认删除 Skill「${skill.name} (${skill.slashCommand})」吗？删除后创作者将不可见。`)) {
+  const confirmed = await confirmAction({
+    title: '删除平台 Skill',
+    content: `确认删除 Skill「${skill.name} (${skill.slashCommand})」吗？删除后创作者将不可见。`,
+    positiveText: '确认删除',
+    type: 'error'
+  });
+  if (!confirmed) {
     return;
   }
   deletingId.value = skill.id;

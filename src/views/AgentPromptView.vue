@@ -19,6 +19,7 @@ import {
   Layers
 } from 'lucide-vue-next';
 import { adminApi } from '@/api/adminApi';
+import { useAdminConfirm } from '@/composables/useAdminConfirm';
 
 interface AgentPromptVersionVO {
   id: number;
@@ -73,6 +74,7 @@ const prompts = ref<AgentPromptVO[]>([]);
 const mcpTools = ref<McpToolSummary[]>([]);
 const selectedCode = ref<string>('CHIEF_EDITOR');
 const selectedVersionId = ref<number | null>(null);
+const { confirmAction } = useAdminConfirm();
 const loading = ref(false);
 const saving = ref(false);
 const activatingId = ref<number | null>(null);
@@ -340,7 +342,13 @@ async function resetCurrentVersionBaseline() {
   const agent = currentAgent.value;
   const ver = currentVersion.value;
   if (!agent || !ver || !ver.isBuiltin) return;
-  if (!window.confirm(`确认把 v${ver.versionNo}（${ver.versionLabel}）恢复为系统初始预置提示词吗？`)) {
+  const confirmed = await confirmAction({
+    title: '恢复初始提示词',
+    content: `确认把 v${ver.versionNo}（${ver.versionLabel}）恢复为系统初始预置提示词吗？`,
+    positiveText: '确认恢复',
+    type: 'warning'
+  });
+  if (!confirmed) {
     return;
   }
   resetting.value = true;
@@ -362,7 +370,13 @@ async function resetCurrentVersionBaseline() {
 async function deleteCustomVersion(ver: AgentPromptVersionVO) {
   const agent = currentAgent.value;
   if (!agent || ver.isBuiltin || ver.isActive) return;
-  if (!window.confirm(`确认删除自定义版本 v${ver.versionNo}（${ver.versionLabel}）吗？`)) {
+  const confirmed = await confirmAction({
+    title: '删除自定义版本',
+    content: `确认删除自定义版本 v${ver.versionNo}（${ver.versionLabel}）吗？`,
+    positiveText: '确认删除',
+    type: 'error'
+  });
+  if (!confirmed) {
     return;
   }
   deletingId.value = ver.id;
@@ -384,7 +398,13 @@ async function deleteCustomVersion(ver: AgentPromptVersionVO) {
 
 async function deleteCustomAgent(agent: AgentPromptVO) {
   if (agent.isBuiltin) return;
-  if (!window.confirm(`确认删除自定义角色「${agent.name} (${agent.agentCode})」及其全部版本吗？`)) {
+  const confirmed = await confirmAction({
+    title: '删除自定义角色',
+    content: `确认删除自定义角色「${agent.name} (${agent.agentCode})」及其全部版本吗？`,
+    positiveText: '确认删除',
+    type: 'error'
+  });
+  if (!confirmed) {
     return;
   }
   try {

@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-vue-next';
 import { adminApi } from '@/api/adminApi';
+import { useAdminConfirm } from '@/composables/useAdminConfirm';
 
 interface AiProviderVO {
   id: number;
@@ -50,6 +51,7 @@ interface AiModelAdminVO {
   updatedAt?: string;
 }
 
+const { confirmAction } = useAdminConfirm();
 const providers = ref<AiProviderVO[]>([]);
 const models = ref<AiModelAdminVO[]>([]);
 const loading = ref(false);
@@ -214,7 +216,13 @@ async function saveProvider(syncAfterSave: boolean) {
 }
 
 async function removeProvider(p: AiProviderVO) {
-  if (!window.confirm(`确认删除渠道「${p.name}」及其拉取的 ${p.modelCount} 个模型记录吗？`)) {
+  const confirmed = await confirmAction({
+    title: '删除模型渠道',
+    content: `确认删除渠道「${p.name}」及其拉取的 ${p.modelCount} 个模型记录吗？`,
+    positiveText: '确认删除',
+    type: 'error'
+  });
+  if (!confirmed) {
     return;
   }
   try {

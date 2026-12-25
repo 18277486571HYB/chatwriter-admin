@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-vue-next';
 import { adminApi } from '@/api/adminApi';
+import { useAdminConfirm } from '@/composables/useAdminConfirm';
 
 interface BookMetaTagItem {
   id: number;
@@ -54,6 +55,7 @@ const SUB_GROUP_PRESETS: Record<string, string[]> = {
   CORE_ELEMENT: ['金手指外挂', '流派与脑洞', '穿越与身份', '人设与关系', '爽点与情感', '氛围与短剧']
 };
 
+const { confirmAction } = useAdminConfirm();
 const activeTab = ref<'MAIN_CATEGORY' | 'CORE_ELEMENT'>('MAIN_CATEGORY');
 const selectedSubGroup = ref<string>('ALL');
 const enabledFilter = ref<'ALL' | 'ENABLED' | 'DISABLED'>('ALL');
@@ -242,7 +244,13 @@ async function handleToggleHot(item: BookMetaTagItem, nextVal: boolean) {
 }
 
 async function handleDelete(item: BookMetaTagItem) {
-  if (!window.confirm(`确定删除标签「${item.name}」吗？删除后前台开书向导与流水线节点将不再显示该选项。`)) {
+  const confirmed = await confirmAction({
+    title: '删除标签',
+    content: `确定删除标签「${item.name}」吗？删除后前台开书向导与流水线节点将不再显示该选项。`,
+    positiveText: '确认删除',
+    type: 'error'
+  });
+  if (!confirmed) {
     return;
   }
   deletingId.value = item.id;
