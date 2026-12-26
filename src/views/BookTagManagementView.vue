@@ -51,8 +51,8 @@ const CHANNEL_LABEL_MAP: Record<string, string> = {
 };
 
 const SUB_GROUP_PRESETS: Record<string, string[]> = {
-  MAIN_CATEGORY: ['男频热门', '悬疑奇幻', '科幻末世', '历史游戏', '女频言情', '短篇漫剧'],
-  CORE_ELEMENT: ['金手指外挂', '流派与脑洞', '穿越与身份', '人设与关系', '爽点与情感', '氛围与短剧']
+  MAIN_CATEGORY: ['题材'],
+  CORE_ELEMENT: ['情节', '情绪', '时空']
 };
 
 const { confirmAction } = useAdminConfirm();
